@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Перше слово</title>
+<style>
+  @font-face {
+    font-family: 'DisplaySerif';
+    src: local('Georgia'), local('Times New Roman');
+  }
+</style>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --ink:#0d0a07;
+  --paper:#f9f2e8;
+  --warm:#f2e0c4;
+  --ember:#c2522a;
+  --ember2:#e8845a;
+  --gold:#c8963a;
+  --gold2:#f0c96a;
+  --smoke:#8a7060;
+}
+
+html{background:var(--ink);scroll-behavior:smooth}
+body{font-family:'Palatino Linotype','Palatino','Book Antiqua','Georgia',serif;background:var(--ink);overflow-x:hidden;cursor:default}
+
+/* ─── NOISE OVERLAY ─── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+/* ─── CANVAS ─── */
+canvas#sparks{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* ─── MAIN WRAPPER ─── */
+.page{
+  position:relative;z-index:2;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;
+  padding:4rem 1.5rem 5rem;
+}
+
+/* ─── ACT I — THE WORD ─── */
+.act-word{
+  text-align:center;
+  margin-bottom:4rem;
+  opacity:0;
+  animation:riseIn 1.4s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+}
+
+.label-small{
+  font-family:'Trebuchet MS','Arial Black',sans-serif;
+  font-size:9px;font-weight:300;
+  letter-spacing:0.6em;
+  color:var(--smoke);
+  text-transform:uppercase;
+  display:block;margin-bottom:1.8rem;
+}
+
+.the-word{
+  font-family:'Trebuchet MS','Arial Black',sans-serif;
+  font-size:clamp(80px,20vw,180px);
+  font-weight:900;
+  line-height:0.85;
+  letter-spacing:-0.03em;
+  background:linear-gradient(160deg, var(--gold2) 0%, var(--gold) 40%, var(--ember) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  position:relative;
+  display:inline-block;
+}
+
+/* ghost echo */
+.the-word::before{
+  content:attr(data-text);
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(200,150,58,0.12),transparent);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  transform:translate(4px,4px);
+  filter:blur(8px);
+}
+
+.word-caption{
+  font-size:clamp(13px,2vw,16px);
+  font-style:italic;
+  color:var(--smoke);
+  letter-spacing:0.12em;
+  display:block;
+  margin-top:1.6rem;
+}
+
+/* ─── DIVIDER ─── */
+.divider{
+  display:flex;align-items:center;gap:1.2rem;
+  width:min(520px,90%);margin:0 auto 3.5rem;
+  opacity:0;animation:riseIn 1s ease 1.2s forwards;
+}
+.div-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(200,150,58,0.3),transparent)}
+.div-glyph{font-size:14px;color:var(--gold);opacity:0.5}
+
+/* ─── ACT II — QUOTE ─── */
+.act-quote{
+  width:min(560px,90%);
+  text-align:center;
+  margin-bottom:3.5rem;
+  opacity:0;animation:riseIn 1.2s ease 1.5s forwards;
+}
+
+.quote-mark{
+  font-family:'Palatino Linotype','Palatino','Book Antiqua','Georgia',serif;
+  font-size:80px;line-height:0.5;
+  color:var(--ember);opacity:0.25;
+  display:block;margin-bottom:0.5rem;
+}
+
+.quote-text{
+  font-size:clamp(20px,3.5vw,28px);
+  font-weight:400;font-style:italic;
+  line-height:1.65;
+  color:var(--warm);
+}
+
+.quote-text strong{
+  font-style:normal;font-weight:500;
+  color:var(--gold2);
+}
+
+/* ─── ACT III — TIMELINE ─── */
+.act-timeline{
+  width:min(520px,90%);
+  margin-bottom:4rem;
+  opacity:0;animation:riseIn 1.2s ease 2s forwards;
+}
+
+.tl-item{
+  display:grid;grid-template-columns:1fr 28px 1fr;
+  align-items:center;gap:0 1rem;
+  margin-bottom:1.8rem;
+  position:relative;
+}
+.tl-item:not(:last-child)::after{
+  content:'';
+  position:absolute;
+  left:50%;transform:translateX(-50%);
+  top:100%;width:1px;height:1.8rem;
+  background:linear-gradient(180deg,rgba(200,150,58,0.3),transparent);
+}
+
+.tl-left{text-align:right}
+.tl-right{text-align:left}
+
+.tl-label{
+  font-size:clamp(11px,1.8vw,13px);
+  letter-spacing:0.25em;
+  color:var(--smoke);
+  text-transform:uppercase;
+  font-family:'Trebuchet MS','Arial Black',sans-serif;
+  font-weight:300;
+}
+
+.tl-text{
+  font-size:clamp(16px,2.5vw,20px);
+  font-style:italic;
+  color:var(--warm);
+  line-height:1.4;
+  margin-top:0.25rem;
+}
+
+.tl-dot{
+  width:10px;height:10px;
+  border-radius:50%;
+  background:var(--ember);
+  box-shadow:0 0 14px var(--ember),0 0 30px rgba(194,82,42,0.3);
+  justify-self:center;
+  flex-shrink:0;
+  animation:dotPulse 2.5s ease infinite;
+}
+.tl-item:nth-child(2) .tl-dot{animation-delay:0.8s}
+.tl-item:nth-child(3) .tl-dot{animation-delay:1.6s}
+
+@keyframes dotPulse{
+  0%,100%{box-shadow:0 0 10px var(--ember),0 0 22px rgba(194,82,42,0.2)}
+  50%{box-shadow:0 0 18px var(--ember),0 0 40px rgba(194,82,42,0.5)}
+}
+
+/* ─── ACT IV — CLOSING ─── */
+.act-close{
+  text-align:center;
+  opacity:0;animation:riseIn 1.2s ease 2.5s forwards;
+}
+
+.close-line{
+  font-size:clamp(13px,2vw,16px);
+  letter-spacing:0.3em;
+  color:var(--smoke);
+  text-transform:uppercase;
+  font-family:'Trebuchet MS','Arial Black',sans-serif;
+  font-weight:300;
+  margin-bottom:1.4rem;
+}
+
+.close-heart{
+  display:inline-block;
+  font-size:32px;
+  animation:heartbeat 1.6s ease infinite;
+  filter:drop-shadow(0 0 12px var(--ember));
+}
+
+@keyframes heartbeat{
+  0%,100%{transform:scale(1)}
+  14%{transform:scale(1.18)}
+  28%{transform:scale(1)}
+  42%{transform:scale(1.1)}
+}
+
+.close-date{
+  display:block;
+  font-size:12px;
+  letter-spacing:0.4em;
+  color:rgba(138,112,96,0.45);
+  font-family:'Trebuchet MS','Arial Black',sans-serif;
+  font-weight:300;
+  margin-top:2rem;
+  text-transform:uppercase;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes riseIn{
+  from{opacity:0;transform:translateY(32px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ─── INTERACTIVE CLICK RIPPLE ─── */
+.ripple{
+  position:fixed;border-radius:50%;
+  pointer-events:none;z-index:5;
+  background:radial-gradient(circle,rgba(200,150,58,0.25),transparent 70%);
+  transform:scale(0);animation:rippleOut 0.8s ease forwards;
+}
+@keyframes rippleOut{
+  to{transform:scale(1);opacity:0}
+}
+
+/* ─── SCROLL FADE LINES ─── */
+.fade-line{
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.9s ease, transform 0.9s ease;
+}
+.fade-line.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<canvas id="sparks"></canvas>
+
+<main class="page">
+
+  <!-- ACT I -->
+  <div class="act-word">
+    <span class="label-small">перше слово, яке я сказав</span>
+    <div class="the-word" data-text="МАМА">МАМА</div>
+    <span class="word-caption">і досі найважливіше.</span>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="div-line"></div>
+    <span class="div-glyph">✦</span>
+    <div class="div-line"></div>
+  </div>
+
+  <!-- ACT II -->
+  <div class="act-quote">
+    <span class="quote-mark">"</span>
+    <p class="quote-text">
+      Ще не вміючи ходити,<br>
+      ще не знаючи жодного слова —<br>
+      я вже знав <strong>тебе</strong>.<br>
+      Твій голос був першим,<br>
+      кого я впізнав у цьому світі.
+    </p>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="divider" style="opacity:0;animation:riseIn 1s ease 1.9s forwards">
+    <div class="div-line"></div>
+    <span class="div-glyph">✦</span>
+    <div class="div-line"></div>
+  </div>
+
+  <!-- ACT III -->
+  <div class="act-timeline">
+
+    <div class="tl-item">
+      <div class="tl-left">
+        <div class="tl-label">тоді</div>
+        <div class="tl-text">Мама —<br>ціле всесвіт</div>
+      </div>
+      <div class="tl-dot"></div>
+      <div class="tl-right">
+        <div class="tl-label">зараз</div>
+        <div class="tl-text">так само<br>і ще більше</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left">
+        <div class="tl-label">тоді</div>
+        <div class="tl-text">тримала<br>за руку</div>
+      </div>
+      <div class="tl-dot"></div>
+      <div class="tl-right">
+        <div class="tl-label">зараз</div>
+        <div class="tl-text">тримаю<br>я твою</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left">
+        <div class="tl-label">тоді</div>
+        <div class="tl-text">слово<br>«мама»</div>
+      </div>
+      <div class="tl-dot"></div>
+      <div class="tl-right">
+        <div class="tl-label">назавжди</div>
+        <div class="tl-text">найтепліше<br>слово</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACT IV -->
+  <div class="act-close">
+    <div class="close-line">З Днем Матері</div>
+    <span class="close-heart">♥</span>
+    <span class="close-date">Травень · 2026</span>
+  </div>
+
+</main>
+
+<script>
+/* ── EMBER SPARKS CANVAS ── */
+(()=>{
+  const cv=document.getElementById('sparks');
+  const ctx=cv.getContext('2d');
+  let W,H;
+  const resize=()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight};
+  resize(); window.addEventListener('resize',resize);
+
+  class Spark{
+    constructor(x,y,burst){
+      this.x=x??Math.random()*W;
+      this.y=y??Math.random()*H;
+      this.vx=(Math.random()-.5)*(burst?4:0.4);
+      this.vy=burst?(-2-Math.random()*4):(-0.2-Math.random()*0.6);
+      this.life=1;
+      this.decay=burst?(0.02+Math.random()*0.03):(0.003+Math.random()*0.005);
+      this.r=burst?(1.5+Math.random()*2.5):(0.8+Math.random()*1.5);
+      this.color=Math.random()>0.5?'#c8963a':'#c2522a';
+    }
+    update(){
+      this.x+=this.vx; this.y+=this.vy;
+      this.vx*=0.98; this.vy+=0.025;
+      this.life-=this.decay;
+    }
+    draw(){
+      ctx.save();
+      ctx.globalAlpha=Math.max(0,this.life)*0.75;
+      ctx.beginPath();
+      ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+      ctx.fillStyle=this.color;
+      ctx.shadowColor=this.color;
+      ctx.shadowBlur=6;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const sparks=[];
+  // seed ambient sparks
+  for(let i=0;i<60;i++) sparks.push(new Spark());
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    // ambient spawn
+    if(Math.random()<0.4) sparks.push(new Spark(Math.random()*W, H+10));
+    for(let i=sparks.length-1;i>=0;i--){
+      sparks[i].update();
+      if(sparks[i].life<=0){sparks.splice(i,1);continue}
+      sparks[i].draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // burst on click
+  document.addEventListener('click',e=>{
+    // ripple
+    const r=document.createElement('div');
+    r.className='ripple';
+    const size=Math.max(W,H)*0.6;
+    r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-size/2}px;top:${e.clientY-size/2}px`;
+    document.body.appendChild(r);
+    setTimeout(()=>r.remove(),800);
+    // sparks
+    for(let i=0;i<30;i++) sparks.push(new Spark(e.clientX,e.clientY,true));
+  });
+})();
+
+/* ── SCROLL REVEAL ── */
+(()=>{
+  const els=document.querySelectorAll('.fade-line');
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')});
+  },{threshold:0.3});
+  els.forEach(el=>io.observe(el));
+})();
+
+/* ── TYPE WORD EFFECT ON LOAD ── */
+(()=>{
+  const el=document.querySelector('.the-word');
+  const full='МАМА';
+  el.textContent='';
+  el.setAttribute('data-text','');
+  let i=0;
+  const timer=setInterval(()=>{
+    i++;
+    el.textContent=full.slice(0,i);
+    el.setAttribute('data-text',full.slice(0,i));
+    if(i>=full.length) clearInterval(timer);
+  },160);
+})();
+</script>
+</body>
+</html>
